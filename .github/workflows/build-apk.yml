@@ -3,7 +3,12 @@
 # to switch between loss.html, vp.html and connectors.html.
 name: Build Android APK
 
-on: workflow_dispatch
+# Runs when you bump version.json on main, or by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [version.json]
 
 jobs:
   build:
@@ -193,4 +198,68 @@ jobs:
         with:
           name: cablelosscalculator-v${{ env.VERSION }}-android
           path: out/
-          
+
+
+  # Website files as loss/, vp/ and connectors/ folders (each page renamed
+  # to index.html, with its icons), so on the server:
+  #   cd /var/www/html && sudo unzip -o cablelosscalculator-vX.Y.Z-web.zip
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        run: echo "VERSION=$(jq -r .versionName version.json)" >> "$GITHUB_ENV"
+
+      - name: Make web zip
+        run: |
+          # Stage outside the checkout so the copy can't include itself
+          STAGE="$RUNNER_TEMP/stage"
+          mkdir -p out
+          for page in loss vp connectors; do
+            mkdir -p "$STAGE/$page"
+            cp "$page.html" "$STAGE/$page/index.html"
+            cp -r icons "$STAGE/$page/"
+          done
+          (cd "$STAGE" && zip -r -X "$GITHUB_WORKSPACE/out/cablelosscalculator-v$VERSION-web.zip" loss vp connectors)
+          unzip -l "out/cablelosscalculator-v$VERSION-web.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cablelosscalculator-v${{ env.VERSION }}-web
+          path: out/
+
+  # After everything builds, publish a GitHub Release for this version with
+  # the APK and the web zip attached. (The -android zip on the Actions run
+  # page still has the APK + AAB.)
+  release:
+    needs: [build, web]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        run: echo "VERSION=$(jq -r .versionName version.json)" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l dist
+          TAG="v$VERSION"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # Re-run of the same version: replace the files on the existing release
+            gh release upload "$TAG" dist/*.apk dist/*-web.zip --clobber
+          else
+            gh release create "$TAG" dist/*.apk dist/*-web.zip \
+              --title "Cable Loss Calculator $TAG" \
+              --target "$GITHUB_SHA" \
+              --generate-notes
+          fi
