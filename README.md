@@ -3,6 +3,8 @@ Web-based calculator for coaxial cable loss.
 
 HTML, Javascript, CSS
 
+Optional for Android: [Add Cable Loss Calculator to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22us.dannyhand.cablelosscalculator%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fdannyhand%2Fcablelosscalculator%22%2C%22author%22%3A%22dannyhand%22%2C%22name%22%3A%22Cable%20Loss%20Calculator%22%7D)
+
 ### loss.html is the coaxial loss calculator.
 
 Try out the coaxial cable loss calculator at https://dannyhand.us/loss/
