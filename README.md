@@ -12,17 +12,17 @@ Optional for Android: [Add Cable Loss Calculator to Obtainium](https://apps.obta
 
 ### loss.html is the coaxial loss calculator.
 
-Try out the coaxial cable loss calculator at https://dannyhand.us/loss/
+Try out the coaxial cable loss calculator at [dannyhand.us/loss](https://dannyhand.us/loss/)
 
 
 ### vp.html is a table of Vp values for coaxial cables, with a cut length calculator.
 
-See the Vp table at https://dannyhand.us/vp/
+See the Vp table at [dannyhand.us/vp](https://dannyhand.us/vp/)
 
 
 ### connectors.html is a table of measurements for Heliax connector prep, with a beautiful diagram.
 
-See the connector preparation guide at https://dannyhand.us/connectors/
+See the connector preparation guide at [dannyhand.us/connectors](https://dannyhand.us/connectors/)
 
 ### Build for Android
 Do: `GitHub > Actions > Build Android APK`
